@@ -1,104 +1,51 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>WASM Rust Store Test</title>
-  <style>
-    body { font-family: sans-serif; padding: 2rem; }
-    input, button { margin: .5rem 0; display: block; }
-    pre { background: #f4f4f4; padding: 1rem; }
-  </style>
+  <meta charset="UTF-8" />
+  <title>DocStore Editor</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script type="module" src="./main.js" defer></script>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
 </head>
-<body>
-  <h1>Rust‑WASM LocalStorage Store</h1>
+<body class="h-screen w-screen bg-gray-100 text-gray-800 font-sans">
+  <div class="flex flex-col h-full">
+    <header class="bg-white shadow p-4 text-center text-2xl font-bold">
+      🧠 DocStore Editor
+    </header>
+    <div class="flex flex-1 overflow-hidden">
+      <!-- Left Panel -->
+      <div class="w-1/3 bg-gray-200 p-4 flex flex-col border-r overflow-y-auto">
+        <div class="flex-1 overflow-auto">
+          <h2 class="font-semibold text-lg mb-2">📜 Function Examples</h2>
+          <div class="space-y-2 text-sm">
+            <button onclick="fillExample('insert_one')" class="w-full bg-blue-100 hover:bg-blue-200 text-left px-2 py-1 rounded">📝 insert_one</button>
+            <button onclick="fillExample('insert_many')" class="w-full bg-blue-100 hover:bg-blue-200 text-left px-2 py-1 rounded">📚 insert_many</button>
+            <button onclick="fillExample('get_one')" class="w-full bg-blue-100 hover:bg-blue-200 text-left px-2 py-1 rounded">🔍 get_one</button>
+            <button onclick="fillExample('get_all')" class="w-full bg-blue-100 hover:bg-blue-200 text-left px-2 py-1 rounded">📋 get_all</button>
+            <button onclick="fillExample('search')" class="w-full bg-blue-100 hover:bg-blue-200 text-left px-2 py-1 rounded">🔎 search</button>
+            <button onclick="fillExample('update')" class="w-full bg-blue-100 hover:bg-blue-200 text-left px-2 py-1 rounded">🛠 update</button>
+            <button onclick="fillExample('delete_one')" class="w-full bg-blue-100 hover:bg-blue-200 text-left px-2 py-1 rounded">🗑 delete_one</button>
+            <button onclick="fillExample('export')" class="w-full bg-blue-100 hover:bg-blue-200 text-left px-2 py-1 rounded">💾 export</button>
+            <button onclick="fillExample('import')" class="w-full bg-blue-100 hover:bg-blue-200 text-left px-2 py-1 rounded">📥 import</button>
+          </div>
+        </div>
 
-  <label>
-    Key:
-    <input type="text" id="key" placeholder="e.g. user1">
-  </label>
-  <label>
-    JSON Value:
-    <input type="text" id="value" placeholder='e.g. {"name":"Alice"}'>
-  </label>
+        <!-- Log/Error Panel -->
+        <div class="h-40 mt-4 bg-white border rounded p-2 overflow-y-auto text-sm font-mono" id="output">
+          Logs & errors will appear here.
+        </div>
+      </div>
 
-  <button onclick="doInsert()">Insert</button>
-  <button onclick="doGet()">Get</button>
-  <button onclick="doDelete()">Delete</button>
-  <button onclick="doFind()">Find by Field</button>
-  <button onclick="doKeys()">List Keys</button>
-
-  <h2>Output</h2>
-  <pre id="output">...</pre>
-
-  <script type="module">
-    import init, { Store } from './pkg/m_store.js';
-
-    let store;
-    async function bootstrap() {
-      await init();
-      store = new Store('mydb');       // your namespace
-      log('✅ WASM module loaded, ready!');
-    }
-    bootstrap();
-
-    function log(msg) {
-      document.getElementById('output').textContent = msg;
-    }
-
-    window.doInsert = () => {
-    const k = key.value.trim();
-    const v = value.value.trim();
-    if (!k || !v) return log('Key and JSON Value are required');
-
-    try {
-        const parsed = JSON.parse(v);
-        store.insert(k, v);
-        log(`✅ Inserted ${k}: ${JSON.stringify(parsed)}`);
-    } catch (e) {
-        log(`Invalid JSON: ${e.message}`);
-    }
-    };
-
-
-
-    window.doGet = () => {
-      const k = key.value.trim();
-      if (!k) return log('Key required');
-      try {
-        const res = store.get(k);
-        log(JSON.stringify(res, null, 2));
-      } catch (e) {
-        log(`Error: ${e}`);
-      }
-    };
-
-    window.doDelete = () => {
-      const k = key.value.trim();
-      if (!k) return log('Key required');
-      store.delete(k);
-      log(`Deleted ${k}`);
-    };
-
-    window.doFind = () => {
-      const field = prompt('Field name to search by:');
-      const val   = prompt('Value to match:');
-      if (!field || !val) return;
-      try {
-        const results = store.find(field, val);
-        log(JSON.stringify(results, null, 2));
-      } catch (e) {
-        log(`Error: ${e}`);
-      }
-    };
-
-    window.doKeys = () => {
-      try {
-        const keys = store.keys();
-        log(keys.join('\n'));
-      } catch (e) {
-        log(`Error: ${e}`);
-      }
-    };
-  </script>
+      <!-- Right Panel -->
+      <div class="flex-1 flex flex-col p-4">
+        <label for="editor" class="text-lg font-semibold mb-2">📝 Input JSON / Command</label>
+        <textarea id="editor" class="flex-1 w-full border rounded p-3 font-mono text-sm bg-white" placeholder='{"fn": "insert_one", "data": {"name": "Alice"}}'></textarea>
+        
+        <button onclick="runEditor()" class="mt-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded self-end">
+          ▶ Run
+        </button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>

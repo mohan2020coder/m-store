@@ -1,0 +1,28 @@
+Key Features:
+Pure In-Memory Storage: Uses Rust's HashMap for storage, no browser APIs
+
+Complete CRUD Operations:
+
+insertOne/insertMany: Add documents (auto-generates IDs)
+
+getOne/getAll: Retrieve documents
+
+search: Query by example (supports nested objects)
+
+update: Merge updates into existing documents
+
+deleteOne: Remove documents
+
+Persistence:
+
+export: Serializes entire DB to JSON
+
+import: Reconstructs DB from JSON
+
+WASM Compatibility:
+
+Uses wasm-bindgen for JS interoperability
+
+Handles JS-Rust type conversions
+
+Returns proper JavaScript errors
