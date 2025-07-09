@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>WASM Rust Store Test</title>
+  <style>
+    body { font-family: sans-serif; padding: 2rem; }
+    input, button { margin: .5rem 0; display: block; }
+    pre { background: #f4f4f4; padding: 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Rust‑WASM LocalStorage Store</h1>
+
+  <label>
+    Key:
+    <input type="text" id="key" placeholder="e.g. user1">
+  </label>
+  <label>
+    JSON Value:
+    <input type="text" id="value" placeholder='e.g. {"name":"Alice"}'>
+  </label>
+
+  <button onclick="doInsert()">Insert</button>
+  <button onclick="doGet()">Get</button>
+  <button onclick="doDelete()">Delete</button>
+  <button onclick="doFind()">Find by Field</button>
+  <button onclick="doKeys()">List Keys</button>
+
+  <h2>Output</h2>
+  <pre id="output">...</pre>
+
+  <script type="module">
+    import init, { Store } from './pkg/m_store.js';
+
+    let store;
+    async function bootstrap() {
+      await init();
+      store = new Store('mydb');       // your namespace
+      log('✅ WASM module loaded, ready!');
+    }
+    bootstrap();
+
+    function log(msg) {
+      document.getElementById('output').textContent = msg;
+    }
+
+    window.doInsert = () => {
+    const k = key.value.trim();
+    const v = value.value.trim();
+    if (!k || !v) return log('Key and JSON Value are required');
+
+    try {
+        const parsed = JSON.parse(v);
+        store.insert(k, v);
+        log(`✅ Inserted ${k}: ${JSON.stringify(parsed)}`);
+    } catch (e) {
+        log(`Invalid JSON: ${e.message}`);
+    }
+    };
+
+
+
+    window.doGet = () => {
+      const k = key.value.trim();
+      if (!k) return log('Key required');
+      try {
+        const res = store.get(k);
+        log(JSON.stringify(res, null, 2));
+      } catch (e) {
+        log(`Error: ${e}`);
+      }
+    };
+
+    window.doDelete = () => {
+      const k = key.value.trim();
+      if (!k) return log('Key required');
+      store.delete(k);
+      log(`Deleted ${k}`);
+    };
+
+    window.doFind = () => {
+      const field = prompt('Field name to search by:');
+      const val   = prompt('Value to match:');
+      if (!field || !val) return;
+      try {
+        const results = store.find(field, val);
+        log(JSON.stringify(results, null, 2));
+      } catch (e) {
+        log(`Error: ${e}`);
+      }
+    };
+
+    window.doKeys = () => {
+      try {
+        const keys = store.keys();
+        log(keys.join('\n'));
+      } catch (e) {
+        log(`Error: ${e}`);
+      }
+    };
+  </script>
+</body>
+</html>
